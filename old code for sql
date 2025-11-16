@@ -1,0 +1,33 @@
+WITH bounds AS (
+  SELECT
+    -- day AFTER the last available date in the table (or today if data is current/empty)
+    LEAST(
+      CURRENT_DATE,
+      COALESCE( (SELECT MAX(date_sale)::date + 1 FROM sales.item_sale), CURRENT_DATE )
+    ) AS end_exclusive,
+    INTERVAL '1 year' AS delta
+),
+base AS (
+  SELECT
+    s.store_id,
+    s.date_sale::date AS d,
+    s.price
+  FROM sales.item_sale s
+  CROSS JOIN bounds b
+  WHERE s.date_sale >= b.end_exclusive - b.delta   -- start inclusive
+    AND s.date_sale <  b.end_exclusive             -- end exclusive ⇒ excludes the “end” day
+),
+daily AS (
+  SELECT store_id, d, SUM(price) AS total_sales
+  FROM base
+  GROUP BY store_id, d
+)
+SELECT
+  store_id,
+  total_sales,
+  EXTRACT(YEAR  FROM d)::int AS year,
+  EXTRACT(MONTH FROM d)::int AS month,
+  EXTRACT(DAY   FROM d)::int AS day,
+  ((EXTRACT(DOW FROM d)::int + 6) % 7) AS weekday
+FROM daily
+ORDER BY store_id, d;

@@ -1,0 +1,15 @@
+
+## 📦 requirements.txt
+These are the core libraries you used in your notebook/scripts:
+pandas
+scikit-learn
+lightgbm
+SQLAlchemy>=2.0
+psycopg2-binary
+python-dotenv
+
+
+you should add more libraries as you use them in your notebook/scripts.
+You can also add any additional libraries you need for your project.
+
+## 📦 requirements.txt
